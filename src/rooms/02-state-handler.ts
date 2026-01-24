@@ -54,7 +54,9 @@ export class State extends Schema {
     }
 
     removePlayer(sessionId: string) {
-        this.players.delete(sessionId);
+        if (this.players.has(sessionId)) {
+            this.players.delete(sessionId);
+        }
     }
 
     movePlayer (sessionId: string, data: any) {
@@ -81,9 +83,7 @@ export class State extends Schema {
         z: p.z / 100,
         }));
 
-        if (this.players.has(victimId)) {
         this.removePlayer(victimId);
-        }
 
         console.log(
         `gameOver received victim=${victimId}, segments=${segments.length}`
@@ -95,8 +95,8 @@ export class State extends Schema {
             const apple = new Food();
             apple.id = this.appleId;
             this.appleId++;
-            apple.x = data.sp[i].x;
-            apple.z = data.sp[i].z;
+            apple.x = segments[i].x;
+            apple.z = segments[i].z;
             this.apples.push(apple);
         }
     }
@@ -134,6 +134,8 @@ export class StateHandlerRoom extends Room<State> {
             console.warn("Bad gameOver payload:", payload, e);
         }
         });
+
+        for (let i = 0; i < this.startFoodCount; i++){ this.state.createFood(); }
     }
 
     onAuth(client, options, req) {
